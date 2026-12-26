@@ -1,0 +1,19 @@
+# Environment & secrets (NEVER commit real API keys or DB passwords)
+.env
+
+# Local SQLite fallback database
+crisis_demo.db
+test_crisis_temp.db
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

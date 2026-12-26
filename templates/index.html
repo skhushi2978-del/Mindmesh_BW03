@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Crisis Intelligence &amp; Master Strategy</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2'%3E%3Cpath d='M12 2L3 7v6c0 5.25 3.84 9.74 9 11 5.16-1.26 9-5.75 9-11V7l-9-5z'/%3E%3Ccircle cx='12' cy='12' r='3' fill='%23dc2626' stroke='none'/%3E%3C/svg%3E" />
+
+  <!-- Fonts (with clean system fallbacks when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet.js CSS (OpenStreetMap interactive map) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Command Center Styles -->
+  <link rel="stylesheet" href="/static/css/styles.css?v=4" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP COMMAND BAR ==================== -->
+    <header class="topbar" role="banner">
+      <div class="topbar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L3 7v6c0 5.25 3.84 9.74 9 11 5.16-1.26 9-5.75 9-11V7l-9-5z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">AI Crisis Intelligence &amp; Master Strategy</h1>
+          <div class="brand-sub">
+            <span>Mumbai Command Center</span>
+            <span class="demo-badge" title="All initial records are simulated for demonstration">DEMO / SIMULATED</span>
+            <span id="systemModeBadge" class="mode-badge">UI PREVIEW</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav class="topbar-nav" aria-label="Primary navigation">
+        <button class="nav-btn active" data-view="dashboard" type="button">Dashboard</button>
+        <button class="nav-btn" data-view="add-incident" type="button">+ Add Incident</button>
+        <button class="nav-btn" data-view="resources" type="button">Resources</button>
+        <button class="nav-btn" data-view="priority" type="button">Priority</button>
+        <button class="nav-btn" data-view="report" type="button">Report</button>
+      </nav>
+
+      <!-- Live Telemetry Status -->
+      <div class="topbar-telemetry">
+        <div class="telemetry-chip" title="Active incidents">
+          <span class="chip-label">ACTIVE</span>
+          <span id="topActiveCount" class="chip-value mono">0</span>
+        </div>
+        <div id="topAlertBadge" class="alert-badge" title="High-severity active alerts">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="topHighCount" class="mono">0</span> HIGH
+        </div>
+        <div class="clock-box" aria-live="polite">
+          <span id="liveClock" class="mono">--:--:--</span>
+          <span id="liveDate" class="clock-date">IST</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <main id="view-dashboard" class="view-section active" aria-label="Crisis dashboard">
+      <!-- Compact Summary KPI Row -->
+      <section class="kpi-row" aria-label="Summary metrics">
+        <article class="kpi-card">
+          <span class="kpi-label">Active Incidents</span>
+          <div class="kpi-value-row">
+            <span id="kpiActive" class="kpi-value mono">0</span>
+            <span id="kpiTotal" class="kpi-meta">/ 0 total</span>
+          </div>
+        </article>
+        <article class="kpi-card kpi-danger">
+          <span class="kpi-label">High-Risk Zones</span>
+          <div class="kpi-value-row">
+            <span id="kpiHigh" class="kpi-value mono">0</span>
+            <span class="kpi-meta">Priority watch</span>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">People Affected</span>
+          <div class="kpi-value-row">
+            <span id="kpiAffected" class="kpi-value mono">0</span>
+            <span class="kpi-meta">Across active sites</span>
+          </div>
+        </article>
+        <article class="kpi-card kpi-warning">
+          <span class="kpi-label">Low-Stock Alerts</span>
+          <div class="kpi-value-row">
+            <span id="kpiLowStock" class="kpi-value mono">0</span>
+            <span class="kpi-meta">Below threshold</span>
+          </div>
+        </article>
+        <article class="kpi-card kpi-accent">
+          <span class="kpi-label">Pending Approvals</span>
+          <div class="kpi-value-row">
+            <span id="kpiPending" class="kpi-value mono">0</span>
+            <span class="kpi-meta">Authority gate</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3-Column Command Center Workspace -->
+      <section class="command-grid">
+        <!-- LEFT PANEL: Live Incident Feed -->
+        <aside class="panel feed-panel" aria-label="Live incident feed">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Live Incident Feed</h2>
+              <span id="feedCount" class="count-pill mono">0</span>
+            </div>
+            <div class="filter-row" role="group" aria-label="Filter incidents by severity">
+              <button class="filter-chip active" data-severity="All" type="button">All</button>
+              <button class="filter-chip chip-high" data-severity="High" type="button">High</button>
+              <button class="filter-chip chip-medium" data-severity="Medium" type="button">Med</button>
+              <button class="filter-chip chip-low" data-severity="Low" type="button">Low</button>
+            </div>
+          </div>
+          <div id="incidentFeedList" class="panel-body feed-list"></div>
+        </aside>
+
+        <!-- CENTER PANEL: Interactive Leaflet Map -->
+        <section class="panel map-panel" aria-label="Interactive crisis map">
+          <div class="panel-header map-header">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Geospatial Risk Map — Mumbai</h2>
+              <span id="mapPickBanner" class="pick-banner hidden">
+                Click anywhere on map to pick coordinates
+                <button id="cancelPickBtn" class="link-btn" type="button">Cancel</button>
+              </span>
+            </div>
+            <div class="map-controls">
+              <div class="map-style-switch" role="group" aria-label="Map style">
+                <button id="mapStreetBtn" class="mini-btn active" type="button">Street</button>
+                <button id="mapSatBtn" class="mini-btn" type="button">Satellite</button>
+              </div>
+              <button id="toggleLabelsBtn" class="mini-btn active" type="button">Labels</button>
+              <button id="toggleDepotsBtn" class="mini-btn active" type="button">Depots</button>
+              <button id="toggleZonesBtn" class="mini-btn active" type="button">Zones</button>
+              <button id="resetMapBtn" class="mini-btn" type="button">Fit All</button>
+            </div>
+          </div>
+          <div id="mapStage" class="map-stage">
+            <div id="crisisMap" class="crisis-map" role="application" aria-label="Map showing Mumbai crisis incidents"></div>
+            <div id="mapHud" class="map-hud" aria-live="polite">
+              <span><strong id="hudSites" class="mono">0</strong> Sites</span>
+              <span class="hud-sep">&middot;</span>
+              <span><strong id="hudAffected" class="mono">0</strong> Affected</span>
+              <span class="hud-sep">&middot;</span>
+              <span class="hud-high"><strong id="hudHigh" class="mono">0</strong> High</span>
+            </div>
+            <div id="mapCoords" class="map-coords mono">19.0760° N, 72.8777° E</div>
+            <div class="map-legend" aria-label="Map severity legend">
+              <span class="legend-item"><i class="dot dot-high"></i> High</span>
+              <span class="legend-item"><i class="dot dot-medium"></i> Med</span>
+              <span class="legend-item"><i class="dot dot-low"></i> Low</span>
+              <span class="legend-item"><i class="zone-swatch"></i> Risk Zone</span>
+              <span class="legend-item"><i class="depot-swatch"></i> Depot</span>
+              <span class="legend-item"><i class="route-swatch"></i> Nearest Route</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: Selected Incident Details & AI Analysis -->
+        <aside class="panel detail-panel" aria-label="Selected incident analysis">
+          <div class="panel-header">
+            <h2 class="panel-title">Incident Intelligence</h2>
+            <button id="runAiBtn" class="mini-btn btn-accent" type="button">Run AI Analysis</button>
+          </div>
+          <div id="incidentDetailBody" class="panel-body detail-body"></div>
+        </aside>
+      </section>
+
+      <!-- BOTTOM STRIP: Resources + Charts + Timeline -->
+      <section class="bottom-grid">
+        <div class="panel resources-strip-panel">
+          <div class="panel-header">
+            <div class="panel-title-wrap">
+              <h2 class="panel-title">Resource Status</h2>
+              <span class="subtle-note">Live inventory &amp; low-stock alerts</span>
+            </div>
+            <button class="mini-btn" data-nav-jump="resources" type="button">Manage All</button>
+          </div>
+          <div id="resourceStatusStrip" class="resource-cards-grid"></div>
+        </div>
+
+        <div class="panel charts-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Crisis Analytics</h2>
+            <span class="subtle-note">Chart.js live breakdown</span>
+          </div>
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3 class="chart-subtitle">Incidents by Severity</h3>
+              <div class="chart-canvas-wrap">
+                <canvas id="severityChart" aria-label="Incidents by severity chart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <h3 class="chart-subtitle">Resource Readiness (%)</h3>
+              <div class="chart-canvas-wrap">
+                <canvas id="resourceChart" aria-label="Resource readiness chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel timeline-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Incident Timeline</h2>
+            <span class="subtle-note">Latest actions &amp; events</span>
+          </div>
+          <ol id="timelineList" class="timeline-list"></ol>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 2: ADD INCIDENT ==================== -->
+    <main id="view-add-incident" class="view-section" aria-label="Add new incident">
+      <div class="subview-grid two-col">
+        <section class="panel form-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Report New Crisis Incident</h2>
+            <span class="subtle-note">All inputs validated before save</span>
+          </div>
+          <form id="addIncidentForm" class="incident-form" novalidate>
+            <div class="form-row two">
+              <label class="field">
+                <span>Incident Title *</span>
+                <input id="incTitle" name="title" type="text" required minlength="3" maxlength="120" placeholder="e.g., Waterlogging near Dadar TT" />
+              </label>
+              <label class="field">
+                <span>Disaster Type *</span>
+                <select id="incType" name="incident_type" required>
+                  <option value="Flood">Flood</option>
+                  <option value="Fire">Building Fire</option>
+                  <option value="Earthquake">Earthquake</option>
+                  <option value="Landslide">Landslide</option>
+                  <option value="Cyclone">Cyclone / Storm</option>
+                  <option value="Gas Leak">Gas Leak / Hazmat</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row two">
+              <label class="field">
+                <span>Area / Ward *</span>
+                <input id="incArea" name="area" type="text" required minlength="2" maxlength="80" placeholder="e.g., Dadar, Chembur, Powai" />
+              </label>
+              <label class="field">
+                <span>People Affected *</span>
+                <input id="incAffected" name="people_affected" type="number" required min="0" max="500000" step="1" placeholder="e.g., 350" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Situation Description *</span>
+              <textarea id="incDesc" name="description" rows="4" required minlength="10" maxlength="1000" placeholder="Describe water level, structural damage, road blockages, trapped residents, urgent needs..."></textarea>
+            </label>
+
+            <div class="form-row three">
+              <label class="field">
+                <span>Latitude *</span>
+                <input id="incLat" name="latitude" type="number" required step="0.0001" min="-90" max="90" value="19.0178" />
+              </label>
+              <label class="field">
+                <span>Longitude *</span>
+                <input id="incLng" name="longitude" type="number" required step="0.0001" min="-180" max="180" value="72.8478" />
+              </label>
+              <label class="field">
+                <span>Quick Action</span>
+                <button id="pickCoordsBtn" class="btn-secondary full-btn" type="button">Pick on Map</button>
+              </label>
+            </div>
+
+            <div id="addIncidentError" class="form-error hidden" role="alert"></div>
+
+            <div class="form-actions">
+              <button type="reset" class="btn-secondary">Clear Form</button>
+              <button id="submitIncidentBtn" type="submit" class="btn-primary">Submit &amp; Analyze Incident</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel preview-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Live Rule-Based Risk Preview</h2>
+            <span class="subtle-note">Auto-calculated as you type</span>
+          </div>
+          <div class="panel-body">
+            <div id="formRiskPreview" class="risk-preview-card"></div>
+            <div class="tip-box">
+              <h3>Mumbai Quick Coordinates</h3>
+              <div class="preset-coords">
+                <button type="button" class="mini-btn preset-btn" data-area="Dadar" data-lat="19.0178" data-lng="72.8478">Dadar</button>
+                <button type="button" class="mini-btn preset-btn" data-area="Bandra Kurla Complex" data-lat="19.0653" data-lng="72.8687">BKC</button>
+                <button type="button" class="mini-btn preset-btn" data-area="Powai" data-lat="19.1176" data-lng="72.9060">Powai</button>
+                <button type="button" class="mini-btn preset-btn" data-area="Chembur" data-lat="19.0522" data-lng="72.9005">Chembur</button>
+                <button type="button" class="mini-btn preset-btn" data-area="Borivali" data-lat="19.2307" data-lng="72.8567">Borivali</button>
+                <button type="button" class="mini-btn preset-btn" data-area="Colaba" data-lat="18.9067" data-lng="72.8147">Colaba</button>
+              </div>
+              <p class="muted-text small">
+                After submission, the incident is scored using severity, affected population, and current resource shortages, then plotted on the map immediately.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 3: RESOURCES ==================== -->
+    <main id="view-resources" class="view-section" aria-label="Resource management">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Relief Resource Inventory</h2>
+            <span id="resourceLowWarnPill" class="badge badge-high hidden">0 Low Stock</span>
+          </div>
+          <div class="header-actions">
+            <button id="openAddResourceBtn" class="mini-btn btn-accent" type="button">+ Add Resource</button>
+            <button id="openAllocateBtn" class="mini-btn" type="button">Manual Allocate</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Resource</th>
+                <th>Category</th>
+                <th>Available / Total</th>
+                <th>Utilization</th>
+                <th>Threshold</th>
+                <th>Staging Location</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="resourceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel mt-12">
+        <div class="panel-header">
+          <h2 class="panel-title">Approved Allocation Audit Log</h2>
+          <span class="subtle-note">Authority-approved dispatches only</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Incident</th>
+                <th>Resource</th>
+                <th>Qty Allocated</th>
+                <th>Approved By</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="allocationLogBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 4: PRIORITY MANAGEMENT ==================== -->
+    <main id="view-priority" class="view-section" aria-label="Priority management">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Priority Ranking Matrix (0–100 Score)</h2>
+            <span class="subtle-note">Formula: Severity (45) + People Affected (35) + Resource Shortage (20)</span>
+          </div>
+          <span class="demo-badge">TRANSPARENT SCORING</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Area / Incident</th>
+                <th>Type</th>
+                <th>Severity</th>
+                <th>People Affected</th>
+                <th>Breakdown (Sev / Ppl / Short)</th>
+                <th>Priority Score</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="priorityTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 5: REPORTS ==================== -->
+    <main id="view-report" class="view-section" aria-label="Crisis report generation">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Executive Crisis Report</h2>
+            <span class="demo-badge">DEMO / SIMULATED</span>
+          </div>
+          <div class="header-actions">
+            <button id="refreshReportBtn" class="mini-btn" type="button">Refresh Preview</button>
+            <button id="downloadPdfBtn" class="mini-btn btn-accent" type="button">Download PDF Report</button>
+          </div>
+        </div>
+        <div id="reportPreviewContainer" class="report-preview"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODALS (Native <dialog>) ==================== -->
+  <dialog id="addResourceDialog" class="cmd-dialog">
+    <form id="addResourceForm" class="dialog-form" novalidate>
+      <div class="dialog-header">
+        <h3>Add New Resource</h3>
+        <button type="button" class="dialog-close" data-close-dialog="addResourceDialog" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field">
+          <span>Resource Name *</span>
+          <input name="name" type="text" required placeholder="e.g., Inflatable Rescue Boats" />
+        </label>
+        <div class="form-row two">
+          <label class="field">
+            <span>Category *</span>
+            <select name="category" required>
+              <option value="Food">Food</option>
+              <option value="Water">Water</option>
+              <option value="Medicines">Medicines</option>
+              <option value="Rescue Teams">Rescue Teams</option>
+              <option value="Vehicles">Vehicles</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Unit *</span>
+            <input name="unit" type="text" required placeholder="packs / L / kits / teams" />
+          </label>
+        </div>
+        <div class="form-row three">
+          <label class="field">
+            <span>Total Qty *</span>
+            <input name="total_quantity" type="number" required min="1" value="100" />
+          </label>
+          <label class="field">
+            <span>Available Qty *</span>
+            <input name="available_quantity" type="number" required min="0" value="100" />
+          </label>
+          <label class="field">
+            <span>Low Threshold *</span>
+            <input name="low_stock_threshold" type="number" required min="0" value="25" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Staging Location *</span>
+          <input name="location" type="text" required placeholder="e.g., BMC Central Depot, Byculla" />
+        </label>
+        <div id="addResourceError" class="form-error hidden" role="alert"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-secondary" data-close-dialog="addResourceDialog">Cancel</button>
+        <button type="submit" class="btn-primary">Save Resource</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="editResourceDialog" class="cmd-dialog">
+    <form id="editResourceForm" class="dialog-form" novalidate>
+      <div class="dialog-header">
+        <h3 id="editResourceTitle">Update Resource</h3>
+        <button type="button" class="dialog-close" data-close-dialog="editResourceDialog" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <input type="hidden" name="id" />
+        <div class="form-row three">
+          <label class="field">
+            <span>Total Qty *</span>
+            <input name="total_quantity" type="number" required min="1" />
+          </label>
+          <label class="field">
+            <span>Available Qty *</span>
+            <input name="available_quantity" type="number" required min="0" />
+          </label>
+          <label class="field">
+            <span>Low Threshold *</span>
+            <input name="low_stock_threshold" type="number" required min="0" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Staging Location *</span>
+          <input name="location" type="text" required />
+        </label>
+        <div id="editResourceError" class="form-error hidden" role="alert"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-secondary" data-close-dialog="editResourceDialog">Cancel</button>
+        <button type="submit" class="btn-primary">Update Stock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="allocateDialog" class="cmd-dialog">
+    <form id="allocateForm" class="dialog-form" novalidate>
+      <div class="dialog-header">
+        <h3>Authority Manual Allocation</h3>
+        <button type="button" class="dialog-close" data-close-dialog="allocateDialog" aria-label="Close">&times;</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field">
+          <span>Target Incident *</span>
+          <select name="incident_id" id="allocIncidentSelect" required></select>
+        </label>
+        <label class="field">
+          <span>Resource *</span>
+          <select name="resource_id" id="allocResourceSelect" required></select>
+        </label>
+        <div class="form-row two">
+          <label class="field">
+            <span>Quantity to Allocate *</span>
+            <input name="quantity" type="number" required min="1" value="10" />
+          </label>
+          <label class="field">
+            <span>Authorized Officer *</span>
+            <input name="allocated_by" type="text" required value="Control Room Officer" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Dispatch Notes</span>
+          <input name="notes" type="text" placeholder="Optional dispatch note" />
+        </label>
+        <div id="allocateError" class="form-error hidden" role="alert"></div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn-secondary" data-close-dialog="allocateDialog">Cancel</button>
+        <button type="submit" class="btn-primary">Approve &amp; Dispatch</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast notification stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Vendor Scripts -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Application Scripts -->
+  <script src="/static/js/mockData.js?v=4"></script>
+  <script src="/static/js/api.js?v=4"></script>
+  <script src="/static/js/map.js?v=4"></script>
+  <script src="/static/js/charts.js?v=4"></script>
+  <script src="/static/js/views.js?v=4"></script>
+  <script src="/static/js/app.js?v=4"></script>
+</body>
+</html>
