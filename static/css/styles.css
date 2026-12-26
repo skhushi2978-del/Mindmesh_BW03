@@ -2009,6 +2009,11 @@ body {
   font-weight: 700;
 }
 
+/* keep the last panel clear of the pinned credit strip */
+.view-section.active {
+  padding-bottom: 34px;
+}
+
 .report-team-line {
   margin: 0;
   padding: 6px 14px 0;
