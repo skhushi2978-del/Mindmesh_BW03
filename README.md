@@ -109,7 +109,7 @@ The app runs as a single Python serverless function on Vercel.
 
 | Item | Value |
 | :--- | :--- |
-| Repository | https://github.com/skhushi2978-del/ai-crisis-intelligence |
+| Repository | https://github.com/skhushi2978-del/Mindmesh_BW03 |
 | Serverless entry point | `api/index.py` (imports the Flask app and exposes it as the handler) |
 | Vercel config | `vercel.json` (routes every request to `api/index.py`) |
 
