@@ -1981,6 +1981,9 @@ body {
 
 /* ==================== TEAM CREDITS ==================== */
 .team-strip {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
   margin-top: auto;
   display: flex;
   flex-wrap: wrap;
@@ -1991,7 +1994,8 @@ body {
   font-size: 11px;
   line-height: 1.35;
   color: #7c8798;
-  background: transparent;
+  background: var(--bg-root);
+  border-radius: 0 0 6px 6px;
 }
 
 .team-strip-title {
