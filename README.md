@@ -12,6 +12,7 @@ A clean sky-blue crisis management command dashboard that helps authorities moni
 
 - **Khushi Singh — Team Lead:** problem framing, application build, deployment
 - **Shreya Singh — Team Member:** scenario research, testing and submission support
+- Validated the allocation output and ran the final testing pass before submission.
 
 
 ---
