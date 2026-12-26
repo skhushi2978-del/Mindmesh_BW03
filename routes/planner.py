@@ -18,7 +18,7 @@ def _load():
 
 def _args():
     strategy = (request.args.get("strategy") or "balanced").lower()
-    if strategy not in ("balanced", "sickest", "coverage", "equal"):
+    if strategy not in ("balanced", "sickest", "coverage", "equal", "optimised"):
         strategy = "balanced"
     try:
         fairness = int(request.args.get("fairness", 50))
@@ -58,7 +58,7 @@ def get_compare():
             "scenario": scenario,
             "scenario_label": SCENARIOS[scenario]["label"],
             "columns": [
-                {"key": k, "label": {"equal": "Equal split", "sickest": "Sickest first", "balanced": "Optimised"}[k],
+                {"key": k, "label": {"equal": "Equal split", "sickest": "Sickest first", "optimised": "Optimised"}[k],
                  "metrics": v["metrics"], "allocations": v["allocations"]}
                 for k, v in result.items()
             ],

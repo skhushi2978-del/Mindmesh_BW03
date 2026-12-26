@@ -97,6 +97,8 @@ def _weight(incident, fairness, strategy):
         t = 0.0
     elif strategy == "coverage":
         t = 1.0
+    elif strategy == "optimised":
+        t = 0.5
     else:
         t = max(0.0, min(1.0, fairness / 100.0))
     return sev * (crit ** (1.0 - t)) * (people ** t)
@@ -178,7 +180,7 @@ def build_plan(incidents, resources, strategy="balanced", fairness=50, scenario=
         if available <= 0:
             continue
         unit = res.get("unit", "units")
-        if strategy == "balanced":
+        if strategy == "optimised":
             alloc = _greedy(active, weights, available, [needs[i["id"]] for i in active], category)
         else:
             alloc = _distribute(active, weights, available, [needs[i["id"]] for i in active], category)
@@ -274,7 +276,7 @@ def _metrics(active, needs, covered, totals):
 
 def compare(incidents, resources, scenario="none", fairness=50):
     out = {}
-    for strategy in ("equal", "sickest", "balanced"):
+    for strategy in ("equal", "sickest", "optimised"):
         out[strategy] = build_plan(incidents, resources, strategy=strategy, fairness=fairness, scenario=scenario)
     return out
 
