@@ -79,6 +79,11 @@ def build_crisis_pdf(incidents, resources, allocations, db_mode, ai_mode):
         ),
         Spacer(1, 6),
         HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0284c7")),
+        Spacer(1, 4),
+        Paragraph(
+            "Team Mindmesh (BW03) — Khushi Singh (Team Lead) &middot; Shreya Singh (Team Member)",
+            small_style,
+        ),
         Spacer(1, 8),
     ]
 

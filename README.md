@@ -6,6 +6,16 @@ A clean sky-blue crisis management command dashboard that helps authorities moni
 
 ---
 
+## Team
+
+**Mindmesh — Team ID BW03, BrainWave Hackathon 2026**
+
+- **Khushi Singh — Team Lead:** problem framing, application build, deployment
+- **Shreya Singh — Team Member:** scenario research, testing and submission support
+
+
+---
+
 ## Tech Stack
 - **Frontend:** HTML5, CSS3, Vanilla JavaScript
 - **Maps:** Leaflet.js with crisp OpenStreetMap **Street** view + Esri **Satellite** toggle, icon pins, floating labels, dual-ring risk zones, Mumbai relief depots & animated nearest-depot dispatch routes

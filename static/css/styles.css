@@ -1977,3 +1977,37 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==================== TEAM CREDITS ==================== */
+.team-strip {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  line-height: 1.35;
+  color: #7c8798;
+  background: transparent;
+}
+
+.team-strip-title {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #64748b;
+}
+
+.team-strip-item strong {
+  color: #475569;
+  font-weight: 700;
+}
+
+.report-team-line {
+  margin: 0;
+  padding: 6px 14px 0;
+  font-size: 11px;
+  color: #64748b;
+}
