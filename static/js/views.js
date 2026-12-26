@@ -60,7 +60,7 @@ window.CrisisViews = (() => {
                 <td>${esc(a.resource_name || `Resource #${a.resource_id}`)}</td>
                 <td class="mono"><strong>${Number(a.quantity_allocated).toLocaleString()} ${esc(a.unit || "")}</strong></td>
                 <td>${esc(a.allocated_by || "Officer")}</td>
-                <td class="muted-text">${esc(a.notes || "—")}</td>
+                <td class="muted-text">${esc(a.reason || a.notes || "—")}</td>
               </tr>
             `
           )

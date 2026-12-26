@@ -52,6 +52,7 @@
         <button class="nav-btn" data-view="add-incident" type="button">+ Add Incident</button>
         <button class="nav-btn" data-view="resources" type="button">Resources</button>
         <button class="nav-btn" data-view="priority" type="button">Priority</button>
+        <button class="nav-btn" data-view="planlab" type="button">Plan Lab</button>
         <button class="nav-btn" data-view="report" type="button">Report</button>
       </nav>
 
@@ -368,7 +369,7 @@
                 <th>Resource</th>
                 <th>Qty Allocated</th>
                 <th>Approved By</th>
-                <th>Notes</th>
+                <th>Why (auto-generated)</th>
               </tr>
             </thead>
             <tbody id="allocationLogBody"></tbody>
@@ -424,6 +425,83 @@
       </section>
     </main>
   </div>
+
+
+    <!-- ==================== VIEW 6: SCENARIO PLANNER (PLAN LAB) ==================== -->
+    <main id="view-planlab" class="view-section" aria-label="Scenario planner">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Scenario Planner — live re-allocation</h2>
+            <span class="badge badge-medium">DEMO / SIMULATED</span>
+            <span class="badge badge-low">RULE-BASED</span>
+          </div>
+          <div class="header-actions">
+            <button id="planRefreshBtn" class="mini-btn btn-accent" type="button">Recompute</button>
+          </div>
+        </div>
+        <div class="panel-body planner-controls">
+          <div class="control-block">
+            <span class="control-label">What-if scenario</span>
+            <div id="scenarioButtons" class="chip-row"></div>
+            <p id="scenarioDetail" class="subtle-note">Baseline: current incidents, current stock, no disruption.</p>
+          </div>
+          <div class="control-block">
+            <span class="control-label">Fairness — save the sickest first ↔ cover the most people</span>
+            <input id="fairnessSlider" class="plan-slider" type="range" min="0" max="100" value="50" step="5" aria-label="Fairness weight" />
+            <div class="slider-scale">
+              <span>Sickest first</span>
+              <span id="fairnessValue" class="mono">50</span>
+              <span>Cover most people</span>
+            </div>
+          </div>
+          <div class="control-block">
+            <span class="control-label">Strategy</span>
+            <select id="strategySelect" class="plan-select" aria-label="Allocation strategy">
+              <option value="balanced">Optimised (severity × people)</option>
+              <option value="sickest">Sickest first</option>
+              <option value="coverage">Cover most people</option>
+              <option value="equal">Equal split</option>
+            </select>
+            <p class="subtle-note">The slider shapes the weighted split; "Optimised" fills the highest severity × people zones first.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="planKpis" class="kpi-row mt-12" aria-label="Plan coverage metrics"></section>
+
+      <section class="panel mt-12">
+        <div class="panel-header">
+          <h2 class="panel-title">Re-allocated plan — every row says why</h2>
+          <span id="planNote" class="subtle-note">—</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Severity</th>
+                <th>Resource</th>
+                <th>Allocated</th>
+                <th>Need</th>
+                <th>Why this allocation</th>
+              </tr>
+            </thead>
+            <tbody id="planTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel mt-12">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 class="panel-title">Strategy comparison — same scenario, same stock</h2>
+            <span class="subtle-note">Equal split vs sickest first vs optimised</span>
+          </div>
+        </div>
+        <div class="table-wrap" id="planCompare"></div>
+      </section>
+    </main>
 
   <!-- ==================== MODALS (Native <dialog>) ==================== -->
   <dialog id="addResourceDialog" class="cmd-dialog">
@@ -570,6 +648,7 @@
   <script src="/static/js/map.js?v=4"></script>
   <script src="/static/js/charts.js?v=4"></script>
   <script src="/static/js/views.js?v=4"></script>
+  <script src="/static/js/planner.js?v=1"></script>
   <script src="/static/js/app.js?v=4"></script>
 </body>
 </html>

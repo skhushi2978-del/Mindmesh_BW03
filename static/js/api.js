@@ -74,6 +74,9 @@ window.CrisisAPI = (() => {
     getPriorities: () => request("/api/priorities"),
     getTimeline: () => request("/api/timeline"),
     getReportPreview: () => request("/api/reports/preview"),
+    getPlan: (qs = "") => request(`/api/planner/plan${qs}`),
+    getPlannerCompare: (qs = "") => request(`/api/planner/compare${qs}`),
+    getPlannerScenarios: () => request("/api/planner/scenarios"),
     reportPdfUrl: () => "/api/reports/crisis-pdf"
   };
 })();

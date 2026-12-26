@@ -11,6 +11,7 @@ from routes.incidents import incidents_bp
 from routes.resources import resources_bp
 from routes.actions import actions_bp
 from routes.reports import reports_bp
+from routes.planner import planner_bp
 
 
 def create_app():
@@ -26,6 +27,7 @@ def create_app():
     app.register_blueprint(resources_bp)
     app.register_blueprint(actions_bp)
     app.register_blueprint(reports_bp)
+    app.register_blueprint(planner_bp)
 
     @app.get("/")
     def index():

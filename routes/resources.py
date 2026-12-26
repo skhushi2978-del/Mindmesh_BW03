@@ -5,6 +5,7 @@ Resource Management REST routes (inventory CRUD + manual authority allocation).
 from flask import Blueprint, jsonify, request
 from db import fetch_all, fetch_one, execute, log_activity, now_str
 from services.priority_service import enrich_resource
+from services.planner_service import critical_patients
 
 resources_bp = Blueprint("resources", __name__, url_prefix="/api/resources")
 
@@ -134,11 +135,26 @@ def allocate_resource():
     return jsonify({"allocation_id": alloc_id, "remaining_quantity": new_avail}), 201
 
 
+def _allocation_reason(row):
+    """Why this dispatch happened, from the incident's own numbers."""
+    people = int(row.get("people_affected") or 0)
+    crit = critical_patients({"severity": row.get("severity") or "Low", "people_affected": people})
+    score = int(row.get("priority_score") or 0)
+    rank = row.get("priority_rank")
+    rank_txt = f"priority rank #{rank}" if rank else f"priority score {score}"
+    return (
+        f"{int(row.get('quantity_allocated') or 0):,} {row.get('unit') or 'units'} of "
+        f"{row.get('resource_name') or 'resource'} to {row.get('area') or 'zone'}: "
+        f"{people:,} people affected, {crit} critical patients, {rank_txt}"
+    )
+
+
 @resources_bp.get("/allocations")
 def list_allocations():
     rows = fetch_all(
         """
-        SELECT a.*, i.title AS incident_title, r.name AS resource_name, r.unit
+        SELECT a.*, i.title AS incident_title, i.area, i.severity, i.people_affected, i.priority_score,
+               r.name AS resource_name, r.unit
         FROM allocations a
         LEFT JOIN incidents i ON i.id = a.incident_id
         LEFT JOIN resources r ON r.id = a.resource_id
@@ -146,4 +162,9 @@ def list_allocations():
         LIMIT 50
         """
     )
+    ranked = fetch_all("SELECT id, priority_score FROM incidents ORDER BY priority_score DESC, id ASC")
+    ranks = {r["id"]: idx + 1 for idx, r in enumerate(ranked)}
+    for row in rows:
+        row["priority_rank"] = ranks.get(row.get("incident_id"))
+        row["reason"] = _allocation_reason(row)
     return jsonify(rows)

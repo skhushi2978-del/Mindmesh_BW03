@@ -153,6 +153,8 @@
         .filter((i) => i.status !== "Resolved")
         .sort((a, b) => (b.priority_score || 0) - (a.priority_score || 0));
       window.CrisisViews.renderPriorityTable(ranked);
+    } else if (viewName === "planlab") {
+      if (window.CrisisPlanner) window.CrisisPlanner.refresh();
     } else if (viewName === "report") {
       refreshReportPreview();
     }
